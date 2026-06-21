@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover"/>
+<title>請假時數計算器</title>
+<meta name="theme-color" content="#0f1117"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="請假試算"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="format-detection" content="telephone=no"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap');
+
+:root{
+  --bg:#0f1117;
+  --surface:#181c27;
+  --surface2:#1e2436;
+  --border:#2a3048;
+  --accent:#4ade80;
+  --red:#f87171;
+  --text:#e2e8f0;
+  --text2:#94a3b8;
+  --text3:#475569;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+
+html{height:100%;}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Noto Sans TC',sans-serif;
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  touch-action:manipulation;
+  padding-top:env(safe-area-inset-top,0);
+  padding-bottom:env(safe-area-inset-bottom,0);
+}
+
+.topbar{
+  padding:18px 20px 14px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  position:sticky;
+  top:0;
+  background:var(--bg);
+  z-index:10;
+}
+.topbar-icon{
+  width:36px;height:36px;
+  background:rgba(74,222,128,.1);
+  border:1px solid rgba(74,222,128,.25);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+  flex-shrink:0;
+}
+.topbar h1{
+  font-size:16px;
+  font-weight:700;
+  letter-spacing:.3px;
+}
+
+main{
+  flex:1;
+  padding:4px 16px 24px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.section-label{
+  font-size:11px;
+  font-weight:700;
+  color:var(--text2);
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  font-family:'Space Mono',monospace;
+  padding:0 2px;
+}
+
+.time-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.time-field{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:14px 16px;
+  transition:border-color .15s;
+}
+.time-field:focus-within{border-color:var(--accent);}
+.time-field label{
+  font-size:14px;
+  color:var(--text2);
+  flex-shrink:0;
+}
+.time-field input[type="time"]{
+  background:transparent;
+  border:none;
+  outline:none;
+  color:var(--text);
+  font-size:20px;
+  font-weight:700;
+  font-family:'Space Mono',monospace;
+  color-scheme:dark;
+  padding:2px 0;
+  flex-shrink:0;
+}
+
+.swap-row{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:-4px 0;
+}
+.swap-divider{
+  flex:1;
+  height:1px;
+  background:var(--border);
+}
+
+#calcBtn{
+  width:100%;
+  padding:16px;
+  background:var(--accent);
+  color:#0a2512;
+  border:none;
+  border-radius:14px;
+  font-size:16px;
+  font-weight:700;
+  font-family:'Noto Sans TC',sans-serif;
+  cursor:pointer;
+  transition:background .15s,transform .1s;
+  touch-action:manipulation;
+  letter-spacing:.3px;
+}
+#calcBtn:active{transform:scale(0.97);background:#22c55e;}
+
+.result-card{
+  background:rgba(74,222,128,.08);
+  border:1px solid rgba(74,222,128,.25);
+  border-radius:18px;
+  padding:20px;
+  text-align:center;
+}
+.result-label{
+  font-size:12px;
+  color:var(--accent);
+  letter-spacing:1px;
+  margin-bottom:6px;
+  font-family:'Space Mono',monospace;
+}
+.result-val{
+  font-size:40px;
+  font-weight:700;
+  color:var(--accent);
+  font-family:'Space Mono',monospace;
+  line-height:1.2;
+}
+
+.mini-stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.mini-stat{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:12px 14px;
+}
+.mini-stat-label{
+  font-size:11px;
+  color:var(--text2);
+  margin-bottom:4px;
+}
+.mini-stat-val{
+  font-size:17px;
+  font-weight:700;
+  font-family:'Space Mono',monospace;
+}
+
+#overlapDetail{
+  font-size:13px;
+  color:var(--text2);
+  line-height:1.8;
+  padding:0 4px;
+  min-height:18px;
+}
+#overlapDetail .err{color:var(--red);}
+
+.quick-row{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+.quickBtn{
+  padding:12px 6px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  color:var(--text);
+  font-family:'Noto Sans TC',sans-serif;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  touch-action:manipulation;
+  transition:border-color .15s,background .15s;
+}
+.quickBtn:active{
+  border-color:var(--accent);
+  background:var(--surface2);
+}
+.quickBtn .qlabel{
+  font-size:13px;
+  font-weight:700;
+}
+.quickBtn .qtime{
+  color:var(--text2);
+  font-family:'Space Mono',monospace;
+  font-size:11px;
+}
+
+footer{
+  text-align:center;
+  padding:16px;
+  font-family:'Space Mono',monospace;
+  font-size:10px;
+  color:var(--text3);
+  letter-spacing:1px;
+}
+
+input,select,textarea{font-size:16px;}
+
+@media(min-width:520px){
+  body{align-items:center;}
+  .topbar,main{width:100%;max-width:420px;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-icon">🕐</div>
+  <h1>請假時數計算器</h1>
+</div>
+
+<main>
+  <div class="quick-row">
+    <button class="quickBtn" data-s="08:30" data-e="17:40">
+      <span class="qlabel">全天</span><span class="qtime">08:30–17:40</span>
+    </button>
+    <button class="quickBtn" data-s="08:30" data-e="15:00">
+      <span class="qlabel">上半天</span><span class="qtime">08:30–15:00</span>
+    </button>
+    <button class="quickBtn" data-s="15:00" data-e="17:40">
+      <span class="qlabel">下半天</span><span class="qtime">15:00–17:40</span>
+    </button>
+  </div>
+
+  <div class="section-label">請假時段</div>
+  <div class="time-card">
+    <div class="time-field">
+      <label for="startTime">開始</label>
+      <input type="time" id="startTime" value="08:30"/>
+    </div>
+    <div class="swap-row"><div class="swap-divider"></div></div>
+    <div class="time-field">
+      <label for="endTime">結束</label>
+      <input type="time" id="endTime" value="17:40"/>
+    </div>
+  </div>
+
+  <button id="calcBtn">計算請假時數</button>
+
+  <div class="result-card">
+    <div class="result-label">請假時數</div>
+    <div class="result-val" id="resultOut">—</div>
+  </div>
+
+  <div class="mini-stats">
+    <div class="mini-stat">
+      <div class="mini-stat-label">原始時長</div>
+      <div class="mini-stat-val" id="rawOut">—</div>
+    </div>
+    <div class="mini-stat">
+      <div class="mini-stat-label">扣除休息</div>
+      <div class="mini-stat-val" id="deductOut">—</div>
+    </div>
+  </div>
+
+  <div id="overlapDetail"></div>
+</main>
+
+<footer>LEAVE HOURS CALCULATOR · v1.0</footer>
+
+<script>
+var BREAKS = [
+  { s: "10:00", e: "10:10", label: "上午休息" },
+  { s: "12:00", e: "12:50", label: "午休" },
+  { s: "15:00", e: "15:10", label: "下午休息" }
+];
+
+function toMin(t) {
+  var parts = t.split(":");
+  return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+}
+
+function fmtH(mins) {
+  var h = mins / 60;
+  var rounded = Math.round(h * 100) / 100;
+  return rounded.toString().replace(/\.?0+$/, "") + " 小時";
+}
+
+function fmtHM(mins) {
+  mins = Math.round(mins);
+  var h = Math.floor(mins / 60), m = mins % 60;
+  if (h === 0) return m + " 分鐘";
+  if (m === 0) return h + " 小時";
+  return h + " 小時 " + m + " 分鐘";
+}
+
+function calc(startStr, endStr) {
+  var start = toMin(startStr), end = toMin(endStr);
+  var rawOut = document.getElementById("rawOut");
+  var deductOut = document.getElementById("deductOut");
+  var resultOut = document.getElementById("resultOut");
+  var detail = document.getElementById("overlapDetail");
+
+  if (isNaN(start) || isNaN(end) || end <= start) {
+    rawOut.textContent = "—";
+    deductOut.textContent = "—";
+    resultOut.textContent = "—";
+    detail.innerHTML = '<span class="err">結束時間需晚於開始時間</span>';
+    return;
+  }
+
+  var raw = end - start;
+  var deducted = 0;
+  var overlapLines = [];
+
+  for (var i = 0; i < BREAKS.length; i++) {
+    var b = BREAKS[i];
+    var bs = toMin(b.s), be = toMin(b.e);
+    var os = Math.max(start, bs), oe = Math.min(end, be);
+    if (oe > os) {
+      deducted += (oe - os);
+      overlapLines.push("· " + b.label + " 扣除 " + fmtHM(oe - os));
+    }
+  }
+
+  var result = raw - deducted;
+
+  rawOut.textContent = fmtHM(raw);
+  deductOut.textContent = fmtHM(deducted);
+  resultOut.textContent = fmtH(result);
+  detail.innerHTML = overlapLines.length
+    ? overlapLines.join("<br/>")
+    : "此時段未涵蓋任何休息時間，無需扣除";
+}
+
+document.getElementById("calcBtn").addEventListener("click", function () {
+  calc(document.getElementById("startTime").value, document.getElementById("endTime").value);
+});
+
+document.getElementById("startTime").addEventListener("change", function () {
+  calc(document.getElementById("startTime").value, document.getElementById("endTime").value);
+});
+document.getElementById("endTime").addEventListener("change", function () {
+  calc(document.getElementById("startTime").value, document.getElementById("endTime").value);
+});
+
+var quickBtns = document.querySelectorAll(".quickBtn");
+for (var i = 0; i < quickBtns.length; i++) {
+  quickBtns[i].addEventListener("click", function () {
+    var s = this.getAttribute("data-s"), e = this.getAttribute("data-e");
+    document.getElementById("startTime").value = s;
+    document.getElementById("endTime").value = e;
+    calc(s, e);
+  });
+}
+
+calc("08:30", "17:40");
+</script>
+
+</body>
+</html>
